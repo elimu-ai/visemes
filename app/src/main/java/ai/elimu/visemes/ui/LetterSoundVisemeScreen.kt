@@ -1,9 +1,9 @@
 package ai.elimu.visemes.ui
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import ai.elimu.visemes.R
 import ai.elimu.visemes.audio.PlaybackState
 import ai.elimu.visemes.ui.lips.AnimatedLips
-import ai.elimu.visemes.viseme.Viseme
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween

@@ -4,6 +4,8 @@ Android application which animates visemes
 
 A viseme is the mouth shape that goes with a speech sound. The app loads all letter-sound correspondences from the [elimu.ai Content Provider](https://github.com/elimu-ai/content-provider), picks the most frequently used one, and shows its sound(s) together with an animated cartoon mouth (purple lips, teeth and tongue). Press the mouth, or the button, to hear the sound: while it plays, the mouth moves from neutral to the shape of the sound, and back to neutral.
 
+The visemes of each sound are read from the `Sound` entity provided by the Content Provider (version 1.4.92 or newer).
+
 Built with Jetpack Compose.
 
 | Part | Where |
@@ -11,7 +13,7 @@ Built with Jetpack Compose.
 | Screen showing the most frequent letter-sound | `ui/LetterSoundVisemeActivity.kt` |
 | `@Composable` lips, drawn on a `Canvas` | `ui/lips/Lips.kt` |
 | Neutral → sound → neutral animation | `ui/lips/AnimatedLips.kt` |
-| Mouth shape of each IPA sound | `viseme/Viseme.kt`, `viseme/VisemeMapper.kt` |
+| Mouth shape drawn for each viseme | `viseme/LipShapes.kt` |
 
 **Requires** the elimu.ai Content Provider app to be installed on the device.
 

@@ -30,6 +30,8 @@ object LetterSoundRepository {
             LetterSoundCandidate(
                 letters = letterSoundGson.letters.joinToString("") { it.text },
                 soundsIpa = letterSoundGson.sounds.map { it.valueIpa },
+                // `visemes` is `null` on the Java model if the sound has none
+                soundVisemes = letterSoundGson.sounds.map { it.visemes.orEmpty() },
                 // `usageCount` is nullable on the Java model
                 usageCount = letterSoundGson.usageCount ?: 0
             )
