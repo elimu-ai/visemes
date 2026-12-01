@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -203,11 +202,11 @@ private fun LoadedContent(
             .fillMaxSize()
             .safeDrawingPadding()
             // Extra room at the bottom, so that the arrow for the next sound (in the corner) never
-            // covers the mouth or the button
+            // covers the mouth.
             .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 24.dp + 56.dp)
     ) {
         if (maxWidth > maxHeight) {
-            // Landscape: the sound and the button on the left, the mouth on the right
+            // Landscape: the sound on the left, the mouth on the right
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
@@ -219,8 +218,6 @@ private fun LoadedContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     SoundLabel(state)
-                    Spacer(Modifier.height(24.dp))
-                    PlaySoundButton(onPlaySound)
                 }
                 MouthPanel(
                     state = state,
@@ -245,8 +242,6 @@ private fun LoadedContent(
                         .widthIn(max = 480.dp)
                         .fillMaxWidth()
                 )
-                Spacer(Modifier.height(32.dp))
-                PlaySoundButton(onPlaySound)
             }
         }
     }
@@ -292,26 +287,6 @@ private fun MouthPanel(
             visemes = state.visemes,
             playback = playback,
             modifier = Modifier.fillMaxSize()
-        )
-    }
-}
-
-@Composable
-private fun PlaySoundButton(onClick: () -> Unit) {
-    RaisedSurface(
-        faceColor = MaterialTheme.colorScheme.primary,
-        shape = RoundedCornerShape(16.dp),
-        onClick = onClick,
-        modifier = Modifier
-            .height(56.dp)
-            .widthIn(min = 200.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.play_sound),
-            color = MaterialTheme.colorScheme.onPrimary,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 24.dp)
         )
     }
 }
