@@ -1,5 +1,6 @@
 package ai.elimu.visemes.viseme
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,7 +11,7 @@ class LipShapeTest {
 
     @Test
     fun interpolateStartsAtTheCurrentShapeAndEndsAtTheTargetShape() {
-        val target = Viseme.OPEN_BACK.shape
+        val target = Viseme.OPEN_BACK.lipShape
 
         val start = LipShape.Neutral.interpolate(target, 0f)
         val end = LipShape.Neutral.interpolate(target, 1f)
@@ -24,7 +25,7 @@ class LipShapeTest {
 
     @Test
     fun interpolateGoesHalfWayAtOneHalf() {
-        val target = Viseme.OPEN_BACK.shape
+        val target = Viseme.OPEN_BACK.lipShape
 
         val halfWay = LipShape.Neutral.interpolate(target, 0.5f)
 
@@ -34,7 +35,7 @@ class LipShapeTest {
 
     @Test
     fun interpolateStaysBetweenTheTwoShapes() {
-        val target = Viseme.OPEN_BACK.shape
+        val target = Viseme.OPEN_BACK.lipShape
 
         assertEquals(LipShape.Neutral.jawOpen, LipShape.Neutral.interpolate(target, -1f).jawOpen, delta)
         assertEquals(target.jawOpen, LipShape.Neutral.interpolate(target, 2f).jawOpen, delta)
@@ -42,7 +43,7 @@ class LipShapeTest {
 
     @Test
     fun allMouthShapesAreWithinTheValidRange() {
-        val shapes = Viseme.entries.map { it.shape } + LipShape.Neutral
+        val shapes = Viseme.values().map { it.lipShape } + LipShape.Neutral
         for (shape in shapes) {
             listOf(
                 shape.jawOpen, shape.lipSpread, shape.lipRound, shape.upperTeeth,
@@ -55,6 +56,6 @@ class LipShapeTest {
 
     @Test
     fun theMouthIsClosedForSoundsMadeWithThePressedTogetherLips() {
-        assertEquals(0f, Viseme.BILABIAL.shape.jawOpen, 0f)
+        assertEquals(0f, Viseme.BILABIAL.lipShape.jawOpen, 0f)
     }
 }
