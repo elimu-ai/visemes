@@ -341,28 +341,17 @@ private fun cubic(p0: Float, p1: Float, p2: Float, p3: Float, t: Float): Float {
 
 private fun mix(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
 
-@Preview(showBackground = true, widthDp = 420, heightDp = 800)
+@Preview(showBackground = true, widthDp = 420, heightDp = 1600)
 @Composable
 private fun LipsPreview() {
-    val poses = listOf(
-        "neutral" to LipShape.Neutral,
-        "m" to Viseme.BILABIAL.lipShape,
-        "f" to Viseme.LABIODENTAL.lipShape,
-        "th" to Viseme.DENTAL.lipShape,
-        "s" to Viseme.SIBILANT.lipShape,
-        "sh" to Viseme.POSTALVEOLAR.lipShape,
-        "ae" to Viseme.NEAR_OPEN_FRONT.lipShape,
-        "ah" to Viseme.OPEN_BACK.lipShape,
-        "ee" to Viseme.CLOSE_FRONT.lipShape,
-        "oo" to Viseme.CLOSE_BACK_ROUNDED.lipShape
-    )
+    val shapes = listOf(LipShape.Neutral) + Viseme.values().map { it.lipShape }
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        poses.chunked(2).forEach { row ->
+        shapes.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (_, shape) ->
+                row.forEach { shape ->
                     Lips(
                         shape = shape,
                         modifier = Modifier
