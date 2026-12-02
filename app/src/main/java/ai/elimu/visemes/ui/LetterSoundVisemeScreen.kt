@@ -162,7 +162,7 @@ private fun NextSoundButton(onClick: () -> Unit) {
         shape = CircleShape,
         onClick = onClick,
         modifier = Modifier
-            .size(56.dp)
+            .size(width = 112.dp, height = 56.dp)
             .semantics { contentDescription = description }
     ) {
         val arrowColor = MaterialTheme.colorScheme.onPrimary
