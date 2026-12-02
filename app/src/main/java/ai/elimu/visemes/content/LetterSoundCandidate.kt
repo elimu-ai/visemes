@@ -1,19 +1,27 @@
 package ai.elimu.visemes.content
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
+
 /**
  * A letter-sound correspondence reduced to what this app needs.
  *
  * @param letters The letter(s), e.g. `"a"` or `"ch"`.
  * @param soundsIpa The sound(s) that the letter(s) make, in IPA, e.g. `["æ"]`. Some correspondences
  * have more than one sound (e.g. the letter "x" makes /k/ followed by /s/).
+ * @param soundVisemes The mouth shape(s) of each sound, in the same order as [soundsIpa]. A sound
+ * usually has one viseme, but can have several (e.g. a diphthong).
  * @param usageCount How often the letter-sound is used in the content. The most frequent one is
  * the one that gets shown.
  */
 data class LetterSoundCandidate(
     val letters: String,
     val soundsIpa: List<String>,
+    val soundVisemes: List<List<Viseme>>,
     val usageCount: Int
-)
+) {
+    /** The mouth shapes of all the sounds, one after the other. */
+    val visemes: List<Viseme> get() = soundVisemes.flatten()
+}
 
 object LetterSoundSelector {
 
@@ -21,13 +29,17 @@ object LetterSoundSelector {
      * The usable letter-sounds, with the most frequent ([LetterSoundCandidate.usageCount]) first.
      * Equally frequent letter-sounds keep their original order.
      *
-     * Entries without letters, or without sounds, are left out since there is nothing to show for
-     * them.
+     * Entries without letters, without sounds, or with a sound that has no viseme, are left out
+     * since there is nothing to show for them.
      */
     fun byFrequency(candidates: List<LetterSoundCandidate>): List<LetterSoundCandidate> {
         return candidates
             .filter { it.letters.isNotBlank() }
             .filter { it.soundsIpa.isNotEmpty() && it.soundsIpa.all { sound -> sound.isNotBlank() } }
+            .filter { candidate ->
+                candidate.soundVisemes.size == candidate.soundsIpa.size &&
+                    candidate.soundVisemes.all { visemes -> visemes.isNotEmpty() }
+            }
             .sortedByDescending { it.usageCount }
     }
 

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Visemes</string>
+
+    <string name="next_sound">अगली ध्वनि</string>
+    <!-- होंठ केवल दृश्यात्मक हैं, इसलिए इसका उपयोग पहुँच-योग्यता विवरण के रूप में किया जाता है। -->
+    <string name="lips_description">ध्वनि बनाने के लिए होंठ और जीभ को कैसे चलाना है, यह दिखाता हुआ एनिमेटेड मुँह। ध्वनि सुनने के लिए दबाएँ।</string>
+    <string name="letter_sound_unavailable">अक्षर लोड नहीं हो सके। कृपया सुनिश्चित करें कि सामग्री प्रदाता ऐप इंस्टॉल है।</string>
+</resources>

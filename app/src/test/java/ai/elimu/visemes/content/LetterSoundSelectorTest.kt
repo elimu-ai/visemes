@@ -1,5 +1,6 @@
 package ai.elimu.visemes.content
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -7,7 +8,12 @@ import org.junit.Test
 class LetterSoundSelectorTest {
 
     private fun candidate(letters: String, usageCount: Int, vararg soundsIpa: String) =
-        LetterSoundCandidate(letters, soundsIpa.toList(), usageCount)
+        LetterSoundCandidate(
+            letters = letters,
+            soundsIpa = soundsIpa.toList(),
+            soundVisemes = soundsIpa.map { listOf(Viseme.MID_CENTRAL) },
+            usageCount = usageCount
+        )
 
     @Test
     fun picksTheMostFrequentLetterSound() {
@@ -60,6 +66,28 @@ class LetterSoundSelectorTest {
         )
 
         assertEquals("a", mostFrequent?.letters)
+    }
+
+    @Test
+    fun ignoresLetterSoundsWithASoundThatHasNoViseme() {
+        val mostFrequent = LetterSoundSelector.mostFrequent(
+            listOf(
+                candidate("x", 99, "k", "s")
+                    .copy(soundVisemes = listOf(listOf(Viseme.VELAR), emptyList())),
+                candidate("m", 98, "m").copy(soundVisemes = emptyList()),
+                candidate("a", 5, "æ")
+            )
+        )
+
+        assertEquals("a", mostFrequent?.letters)
+    }
+
+    @Test
+    fun visemesOfAllSoundsComeOneAfterTheOther() {
+        val x = candidate("x", 1, "k", "s")
+            .copy(soundVisemes = listOf(listOf(Viseme.VELAR), listOf(Viseme.SIBILANT)))
+
+        assertEquals(listOf(Viseme.VELAR, Viseme.SIBILANT), x.visemes)
     }
 
     @Test

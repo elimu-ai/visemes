@@ -1,7 +1,8 @@
 package ai.elimu.visemes.ui.lips
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import ai.elimu.visemes.viseme.LipShape
-import ai.elimu.visemes.viseme.Viseme
+import ai.elimu.visemes.viseme.lipShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -340,28 +341,17 @@ private fun cubic(p0: Float, p1: Float, p2: Float, p3: Float, t: Float): Float {
 
 private fun mix(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
 
-@Preview(showBackground = true, widthDp = 420, heightDp = 800)
+@Preview(showBackground = true, widthDp = 420, heightDp = 1600)
 @Composable
 private fun LipsPreview() {
-    val poses = listOf(
-        "neutral" to LipShape.Neutral,
-        "m" to Viseme.BILABIAL.shape,
-        "f" to Viseme.LABIODENTAL.shape,
-        "th" to Viseme.DENTAL.shape,
-        "s" to Viseme.SIBILANT.shape,
-        "sh" to Viseme.POSTALVEOLAR.shape,
-        "ae" to Viseme.NEAR_OPEN_FRONT.shape,
-        "ah" to Viseme.OPEN_BACK.shape,
-        "ee" to Viseme.CLOSE_FRONT.shape,
-        "oo" to Viseme.CLOSE_BACK_ROUNDED.shape
-    )
+    val shapes = listOf(LipShape.Neutral) + Viseme.values().map { it.lipShape }
     Column(
         modifier = Modifier.padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        poses.chunked(2).forEach { row ->
+        shapes.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (_, shape) ->
+                row.forEach { shape ->
                     Lips(
                         shape = shape,
                         modifier = Modifier

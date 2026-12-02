@@ -2,14 +2,13 @@ package ai.elimu.visemes.ui
 
 import ai.elimu.analytics.utils.LearningEventUtil
 import ai.elimu.model.v2.enums.content.LiteracySkill
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import ai.elimu.visemes.BuildConfig
 import ai.elimu.visemes.audio.PlaybackState
 import ai.elimu.visemes.audio.SoundPlayer
 import ai.elimu.visemes.content.LetterSoundQueue
 import ai.elimu.visemes.content.LetterSoundRepository
 import ai.elimu.visemes.content.LetterSoundSelector
-import ai.elimu.visemes.viseme.Viseme
-import ai.elimu.visemes.viseme.VisemeMapper
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -32,7 +31,7 @@ sealed interface LetterSoundVisemeUiState {
     /**
      * @param letters The letter(s) of the most frequent letter-sound, e.g. `"a"`.
      * @param soundsIpa The sound(s) of the letter(s), in IPA, e.g. `["æ"]`.
-     * @param visemes The mouth shape of each sound, in the same order.
+     * @param visemes The mouth shapes of the sound(s), in the order they are made.
      */
     data class Loaded(
         val letters: String,
@@ -103,7 +102,7 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
             LetterSoundVisemeUiState.Loaded(
                 letters = current.letters,
                 soundsIpa = current.soundsIpa,
-                visemes = VisemeMapper.fromSounds(current.soundsIpa),
+                visemes = current.visemes,
                 hasNext = queue.hasNext
             )
         } else {

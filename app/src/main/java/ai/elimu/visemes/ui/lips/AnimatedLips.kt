@@ -1,8 +1,9 @@
 package ai.elimu.visemes.ui.lips
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
 import ai.elimu.visemes.audio.PlaybackState
 import ai.elimu.visemes.viseme.LipShape
-import ai.elimu.visemes.viseme.Viseme
+import ai.elimu.visemes.viseme.lipShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -54,7 +55,7 @@ fun AnimatedLips(
 
         // Neutral -> the sound (one mouth shape at a time) ...
         for (viseme in visemes) {
-            animator.moveTo(viseme.shape, TRANSITION_MS)
+            animator.moveTo(viseme.lipShape, TRANSITION_MS)
             delay(HOLD_MS)
         }
         // ... held until the sound is over ...

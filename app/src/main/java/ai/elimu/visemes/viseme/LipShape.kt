@@ -1,11 +1,13 @@
 package ai.elimu.visemes.viseme
 
+import ai.elimu.model.v2.enums.content.sound.Viseme
+
 /**
  * How the mouth looks at one moment. Every value is between `0f` and `1f`.
  *
- * A [Viseme] is a [LipShape] that is held while a speech sound is made, and [Neutral] is the
- * relaxed mouth before and after the sound. Two shapes can be blended with [interpolate], which is
- * what the lip animation does to move from one shape to the next.
+ * Each [Viseme] is drawn as a [LipShape] (see [lipShape]) that is held while a speech sound is
+ * made, and [Neutral] is the relaxed mouth before and after the sound. Two shapes can be blended
+ * with [interpolate], which is what the lip animation does to move from one shape to the next.
  */
 data class LipShape(
     /** How far the jaw is dropped: `0` = lips pressed together, `1` = mouth wide open. */
