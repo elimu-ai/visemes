@@ -16,8 +16,8 @@ android {
         applicationId "ai.elimu.visemes"
         minSdkVersion 29
         targetSdkVersion 36
-        versionCode 2000021
-        versionName "2.0.21"
+        versionCode 2000022
+        versionName "2.0.22-SNAPSHOT"
     }
 
     compileOptions {
