@@ -9,9 +9,7 @@ import ai.elimu.visemes.audio.SoundPlayer
 import ai.elimu.visemes.content.LetterSoundQueue
 import ai.elimu.visemes.content.LetterSoundRepository
 import ai.elimu.visemes.content.LetterSoundSelector
-import ai.elimu.visemes.content.ReloadPolicy
 import android.app.Application
-import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -79,8 +77,8 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
 
     private var loadJob: Job? = null
 
-    /** When the app was sent to the background (see [SystemClock.elapsedRealtime]), if it was. */
-    private var stoppedAtMillis: Long? = null
+    /** Whether the app has been sent to the background since the content was last loaded. */
+    private var wasStopped = false
 
     init {
         loadLetterSounds()
@@ -109,19 +107,18 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
 
     /** Called when the app is sent to the background. */
     fun onAppStopped() {
-        stoppedAtMillis = SystemClock.elapsedRealtime()
+        wasStopped = true
     }
 
     /**
      * Called when the student returns to the app. Reloads the content if the app has been in the
-     * background for several minutes, to reflect any changes (e.g. in the analytics data) that
-     * might have happened in the meantime.
+     * background, to reflect any changes (e.g. in the analytics data) that might have happened in
+     * the meantime.
      */
     fun onAppStarted() {
-        val now = SystemClock.elapsedRealtime()
-        if (ReloadPolicy.shouldReload(stoppedAtMillis, now)) {
+        if (wasStopped) {
             Log.i(TAG, "Reloading content after being in the background")
-            stoppedAtMillis = null
+            wasStopped = false
             loadLetterSounds()
         }
     }
