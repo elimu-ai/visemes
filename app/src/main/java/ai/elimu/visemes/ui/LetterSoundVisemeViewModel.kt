@@ -9,11 +9,14 @@ import ai.elimu.visemes.audio.SoundPlayer
 import ai.elimu.visemes.content.LetterSoundQueue
 import ai.elimu.visemes.content.LetterSoundRepository
 import ai.elimu.visemes.content.LetterSoundSelector
+import ai.elimu.visemes.content.ReloadPolicy
 import android.app.Application
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -74,12 +77,18 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
             !pb.isPlaying
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    private var loadJob: Job? = null
+
+    /** When the app was sent to the background (see [SystemClock.elapsedRealtime]), if it was. */
+    private var stoppedAtMillis: Long? = null
+
     init {
         loadLetterSounds()
     }
 
     private fun loadLetterSounds() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             val items = try {
                 val candidates = LetterSoundRepository.loadAll(getApplication<Application>())
                 LetterSoundSelector.byFrequency(candidates)
@@ -91,8 +100,29 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
             }
 
             queue = LetterSoundQueue(items)
+            // The sound of the (new) first letter-sound has not been played yet
+            playIdAtStart.value = playback.value.playId
             Log.i(TAG, "items.size: ${items.size}, mostFrequent: ${queue.current}")
             showCurrent()
+        }
+    }
+
+    /** Called when the app is sent to the background. */
+    fun onAppStopped() {
+        stoppedAtMillis = SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * Called when the student returns to the app. Reloads the content if the app has been in the
+     * background for several minutes, to reflect any changes (e.g. in the analytics data) that
+     * might have happened in the meantime.
+     */
+    fun onAppStarted() {
+        val now = SystemClock.elapsedRealtime()
+        if (ReloadPolicy.shouldReload(stoppedAtMillis, now)) {
+            Log.i(TAG, "Reloading content after being in the background")
+            stoppedAtMillis = null
+            loadLetterSounds()
         }
     }
 
