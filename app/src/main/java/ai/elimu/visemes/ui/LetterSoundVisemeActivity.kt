@@ -51,10 +51,17 @@ class LetterSoundVisemeActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        Log.i(TAG, "onStart")
+        viewModel.onAppStarted()
+    }
+
     override fun onStop() {
         Log.i(TAG, "onStop")
         // Don't keep talking when the app is no longer visible
         viewModel.stopSound()
+        viewModel.onAppStopped()
         super.onStop()
     }
 }

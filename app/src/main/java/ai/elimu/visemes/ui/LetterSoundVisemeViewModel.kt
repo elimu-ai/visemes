@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -74,12 +75,18 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
             !pb.isPlaying
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    private var loadJob: Job? = null
+
+    /** Whether the app has been sent to the background since the content was last loaded. */
+    private var wasStopped = false
+
     init {
         loadLetterSounds()
     }
 
     private fun loadLetterSounds() {
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             val items = try {
                 val candidates = LetterSoundRepository.loadAll(getApplication<Application>())
                 LetterSoundSelector.byFrequency(candidates)
@@ -91,8 +98,28 @@ class LetterSoundVisemeViewModel(application: Application) : AndroidViewModel(ap
             }
 
             queue = LetterSoundQueue(items)
+            // The sound of the (new) first letter-sound has not been played yet
+            playIdAtStart.value = playback.value.playId
             Log.i(TAG, "items.size: ${items.size}, mostFrequent: ${queue.current}")
             showCurrent()
+        }
+    }
+
+    /** Called when the app is sent to the background. */
+    fun onAppStopped() {
+        wasStopped = true
+    }
+
+    /**
+     * Called when the student returns to the app. Reloads the content if the app has been in the
+     * background, to reflect any changes (e.g. in the analytics data) that might have happened in
+     * the meantime.
+     */
+    fun onAppStarted() {
+        if (wasStopped) {
+            Log.i(TAG, "Reloading content after being in the background")
+            wasStopped = false
+            loadLetterSounds()
         }
     }
 
