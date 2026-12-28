@@ -11,6 +11,9 @@ import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 /**
  * Shows the sound(s) of the most frequent letter-sound, together with an animated mouth (visemes)
@@ -48,6 +51,27 @@ class LetterSoundVisemeActivity : ComponentActivity() {
                     onNextSound = viewModel::nextSound
                 )
             }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Applied on every focus gain, since the system can bring the bars back after the app
+        // has lost focus
+        if (hasFocus) {
+            hideSystemBars()
+        }
+    }
+
+    /**
+     * Makes the app fullscreen, to hide distractions from the student. A swipe from the edge of the
+     * screen shows the status and navigation bars temporarily.
+     */
+    private fun hideSystemBars() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 
